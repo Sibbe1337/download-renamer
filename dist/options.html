@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DownloadRenamer Options</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+      min-height: 100vh;
+      color: #e2e8f0;
+      font-size: 14px;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .header-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .header h1 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .header h1 span {
+      color: #94a3b8;
+      font-weight: 400;
+      font-size: 0.85rem;
+      margin-left: 0.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px;
+      padding: 1.25rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 1rem;
+    }
+
+    .template-input {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .template-input:focus {
+      border-color: #06b6d4;
+    }
+
+    .tokens-list {
+      margin-top: 1rem;
+    }
+
+    .tokens-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.5rem;
+    }
+
+    .token-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.3rem 0;
+      font-size: 13px;
+    }
+
+    .token-key {
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      color: #06b6d4;
+      min-width: 80px;
+    }
+
+    .token-example {
+      color: #94a3b8;
+    }
+
+    .rule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+    }
+
+    .rule-row + .rule-row {
+      border-top: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .rule-label {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #334155;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #94a3b8;
+      border-radius: 50%;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .toggle input:checked + .toggle-slider {
+      background: #10b981;
+    }
+
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+      background: #fff;
+    }
+
+    .rule-input {
+      width: 100%;
+      padding: 8px 12px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 13px;
+      outline: none;
+      margin-top: 0.5rem;
+      transition: border-color 0.2s;
+    }
+
+    .rule-input:focus {
+      border-color: #06b6d4;
+    }
+
+    .rule-input-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 0.75rem;
+      margin-bottom: 0.15rem;
+    }
+
+    input[type="number"].rule-input {
+      width: 80px;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"].rule-input::-webkit-inner-spin-button,
+    input[type="number"].rule-input::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+
+    .actions {
+      margin-top: 1rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      grid-column: 1 / -1;
+    }
+
+    .btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.15);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .btn-secondary:hover {
+      color: #e2e8f0;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    #status {
+      font-size: 13px;
+      color: #10b981;
+      min-height: 1.2em;
+      margin-left: 0.5rem;
+    }
+
+    .preview-card {
+      grid-column: 1 / -1;
+    }
+
+    .preview-example {
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      font-size: 13px;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .preview-old {
+      color: #64748b;
+      text-decoration: line-through;
+    }
+
+    .preview-arrow {
+      color: #10b981;
+      font-size: 16px;
+    }
+
+    .preview-new {
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-icon">D</div>
+      <h1>DownloadRenamer <span>Settings</span></h1>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Template -->
+      <div class="card">
+        <div class="card-title">Template</div>
+        <input type="text" class="template-input" id="template" />
+
+        <div class="tokens-list">
+          <div class="tokens-label">Tokens</div>
+          <div class="token-row">
+            <span class="token-key">{date}</span>
+            <span class="token-example">2026-02-11</span>
+          </div>
+          <div class="token-row">
+            <span class="token-key">{title}</span>
+            <span class="token-example">Stripe Dashboard</span>
+          </div>
+          <div class="token-row">
+            <span class="token-key">{hostname}</span>
+            <span class="token-example">stripe.com</span>
+          </div>
+          <div class="token-row">
+            <span class="token-key">{original}</span>
+            <span class="token-example">document(3)</span>
+          </div>
+          <div class="token-row">
+            <span class="token-key">{ext}</span>
+            <span class="token-example">pdf</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Rules -->
+      <div class="card">
+        <div class="card-title">Rules</div>
+
+        <div class="rule-row">
+          <span class="rule-label">Include page title</span>
+          <label class="toggle">
+            <input type="checkbox" id="includePageTitle" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="rule-row">
+          <span class="rule-label">Fallback to hostname</span>
+          <label class="toggle">
+            <input type="checkbox" id="useHostnameFallback" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="rule-row">
+          <span class="rule-label">Only rename certain file types</span>
+          <label class="toggle">
+            <input type="checkbox" id="filterByFiletype" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div>
+          <div class="rule-input-label">File types</div>
+          <input type="text" class="rule-input" id="allowedFiletypes" placeholder=".pdf, .png, .zip" />
+        </div>
+
+        <div>
+          <div class="rule-input-label">Max filename length</div>
+          <input type="number" class="rule-input" id="maxFilenameLength" min="10" max="250" />
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="card preview-card">
+        <div class="card-title">Preview</div>
+        <div class="preview-example">
+          <span class="preview-old" id="previewOld">document(3).pdf</span>
+          <span class="preview-arrow">&rarr;</span>
+          <span class="preview-new" id="previewNew">2026-02-11 - Stripe Dashboard.pdf</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button class="btn btn-primary" id="save">Save</button>
+        <button class="btn btn-secondary" id="reset">Reset to defaults</button>
+        <span id="status"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
